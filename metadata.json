@@ -1,0 +1,6 @@
+{
+  "name": "X9 calculator",
+  "description": "Futuristic glassmorphic Android calculator with neon button animations, history, and customizable themes. Developed by X9 RABBI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
