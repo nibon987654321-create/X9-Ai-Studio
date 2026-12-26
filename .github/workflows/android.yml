@@ -75,9 +75,21 @@ jobs:
           name: X9-calculator-release-apk
           path: app/build/outputs/apk/release/X9-calculator.apk
 
-      - name: Publish GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v') && steps.keystore.outputs.exists == 'true'
+      - name: Publish Signed Release APK to GitHub Release
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && steps.keystore.outputs.exists == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
+          name: "X9 calculator ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
           files: app/build/outputs/apk/release/X9-calculator.apk
           generate_release_notes: true
+
+      - name: Publish Labeled Debug APK Pre-Release (if no signing key)
+        if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && steps.keystore.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0-debug' }}
+          name: "X9 calculator Debug APK (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0-debug' }})"
+          body: "⚠️ Debug APK (signing secrets configure nahi hone ke karan ye production signed release APK nahi hai). Testing ke liye install kiya ja sakta hai."
+          prerelease: true
+          files: app/build/outputs/apk/debug/X9-calculator-debug.apk
